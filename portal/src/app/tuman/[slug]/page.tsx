@@ -78,7 +78,7 @@ export default async function DistrictPage({ params }: { params: Promise<{ slug:
       <ul className="stagger mt-8 grid gap-3">
         {result.rows.map((v) => (
           <li key={v.id}>
-            <VacancyCard v={v} script={script} newSince={newSince} />
+            <VacancyCard v={v} script={script} newSince={newSince} heading="h2" />
           </li>
         ))}
       </ul>

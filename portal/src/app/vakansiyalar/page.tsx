@@ -218,7 +218,7 @@ export default async function VacanciesPage({ searchParams }: { searchParams: Se
                     <li className="pt-3 text-xs font-600 text-tosh">{t.similarHeading}</li>
                   )}
                   <li>
-                    <VacancyCard v={v} script={script} newSince={newSince} />
+                    <VacancyCard v={v} script={script} newSince={newSince} heading="h2" />
                   </li>
                 </Fragment>
               ))}

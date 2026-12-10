@@ -17,17 +17,23 @@ export function isNew(postedDate: string | null, newSince: string | null | undef
  * PLAN §5.4 — lavozim → korxona + tuman → maosh.
  * O'ng yuqorida "N ta o'rin" faqat N > 1 bo'lganda (yagona `quyosh` nuqtasi)
  * va saqlash tugmasi (anchor tashqarisida — HTML qoidasi).
+ *
+ * `heading` — sarlavha darajasi sahifadagi o'rniga qarab: ro'yxat to'g'ridan-
+ * to'g'ri h1 ostida bo'lsa h2, h2 bo'lim ichida bo'lsa h3 (daraja sakramasin —
+ * ekran o'quvchi sarlavhalar bo'yicha yuradi; Lighthouse "heading-order").
  */
 export function VacancyCard({
   v,
   script,
   newSince,
   showSave = true,
+  heading: Heading = 'h3',
 }: {
   v: VacancyListItem;
   script: Script;
   newSince?: string | null;
   showSave?: boolean;
+  heading?: 'h2' | 'h3';
 }) {
   const salary = formatSalary(v.salary === null ? null : Number(v.salary), v.salary_note);
   const badge = positionsBadge(v.positions_count);
@@ -38,9 +44,9 @@ export function VacancyCard({
       <Link href={`/vakansiya/${v.id}`} className="block p-5 pr-16 sm:pr-5">
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <h3 className="text-base font-600 leading-snug text-matn group-hover:text-chinni">
+            <Heading className="text-base font-600 leading-snug text-matn group-hover:text-chinni">
               {transliterate(v.position, script)}
-            </h3>
+            </Heading>
             <p className="mt-1.5 line-clamp-1 text-xs text-tosh">{transliterate(v.company_name, script)}</p>
           </div>
 

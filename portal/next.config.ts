@@ -4,6 +4,14 @@ const nextConfig: NextConfig = {
   // Ma'lumot bazasi faqat server tomonda o'qiladi (lib/db.ts `server-only`).
   poweredByHeader: false,
   compress: true,
+  // Metadata (title, description, OG) har doim <head> ichida. Next 15 uni oddiy
+  // brauzerlarga body oxirida "oqim" bilan yuborardi (faqat ro'yxatdagi botlarga
+  // <head>da) — Lighthouse /vakansiyalar da description topmadi, ro'yxatda yo'q
+  // botlar ham ko'rmasligi mumkin edi. Bizning generateMetadata'lar sahifa
+  // baribir kutadigan ma'lumotni o'qiydi (/vakansiyalar — faqat URL), ya'ni
+  // kechikish yo'q. Faqat metadata'ga ta'sir qiladi: bot aniqlashning boshqa
+  // joylari Next'ning o'z ro'yxatida qoladi.
+  htmlLimitedBots: /.*/,
   experimental: {
     serverActions: {
       // Admin paneldan Excel yuklash: standart 1 MB chegarasi oylik fayl

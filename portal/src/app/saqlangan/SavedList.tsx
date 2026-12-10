@@ -115,7 +115,7 @@ export function SavedList({ script }: { script: Script }) {
       <ul className="stagger grid gap-3">
         {rows.map((v) => (
           <li key={v.id}>
-            <VacancyCard v={v} script={script} />
+            <VacancyCard v={v} script={script} heading="h2" />
           </li>
         ))}
       </ul>
