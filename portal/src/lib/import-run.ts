@@ -42,8 +42,9 @@ export function parseWorkbook(buffer: Buffer): ParsedWorkbook {
   const wb = XLSX.read(buffer, { type: 'buffer', raw: true });
   const sheetName = wb.SheetNames[0];
   if (!sheetName) throw new Error("Excel faylda birorta ham sheet yo'q.");
-  // DIQQAT: `header: 1` (massiv rejimi) — sarlavhalardan obyekt kaliti
-  // yasalmaydi, ya'ni xlsx@0.18.5 dagi prototype-pollution yo'li ochilmaydi.
+  // `header: 1` (massiv rejimi) — sarlavhalardan obyekt kaliti yasalmaydi.
+  // xlsx 0.20.3 (vendor/, SheetJS CDN'dan): npm'dagi oxirgi 0.18.5 da
+  // prototype-pollution (CVE-2023-30533) va ReDoS (CVE-2024-22363) bor edi.
   const all = XLSX.utils.sheet_to_json<unknown[]>(wb.Sheets[sheetName], { header: 1, raw: true, defval: null });
   // Sarlavha har doim 1-qatorda emas: Qibray faylida tepada "... МАЪЛУМОТ" nom qatori bor
   const h = findHeaderRow(all);
