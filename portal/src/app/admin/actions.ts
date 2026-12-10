@@ -8,6 +8,8 @@ import { commitStaged, discardStaged, stageImport } from '@/lib/import-run';
 import type { ImportReport } from '@/lib/import-transform';
 import { CACHE_TAG, deleteSynonym, setVacancyHidden, upsertSynonym } from '@/lib/queries';
 import { sendNotifications } from '@/lib/notify';
+import { setWebhook, webhookInfo } from '@/lib/telegram';
+import { siteUrl } from '@/lib/env';
 
 export interface ActionState {
   ok?: string;
@@ -170,6 +172,29 @@ export async function setHiddenAction(form: FormData): Promise<void> {
 // ---------------------------------------------------------------------------
 // Telegram bildirishnomalari
 // ---------------------------------------------------------------------------
+
+/**
+ * Webhook'ni saytga bog'lash — `npm run telegram:setup` ning admin paneldagi
+ * nusxasi: Vercel'dagi TG_BOT_TOKEN, TG_WEBHOOK_SECRET va sayt manzili bilan,
+ * kompyutersiz (telefondan) ishlaydi.
+ */
+export async function setWebhookAction(_prev: ActionState, _form: FormData): Promise<ActionState> {
+  if (!(await isAdmin())) return { error: "Ruxsat yo'q." };
+  const secret = process.env.TG_WEBHOOK_SECRET;
+  if (!secret) return { error: "TG_WEBHOOK_SECRET o'rnatilmagan — Vercel → Settings → Environment Variables." };
+  const site = siteUrl();
+  if (!site.startsWith('https://') || site.includes('localhost')) {
+    return { error: `Sayt manzili ommaviy https bo'lishi kerak (hozir: ${site}) — Telegram unga yeta olmaydi.` };
+  }
+  try {
+    await setWebhook(secret);
+    const info = await webhookInfo();
+    revalidatePath('/admin/obunachilar');
+    return { ok: `Webhook ulandi: ${info.url}` };
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : String(err) };
+  }
+}
 
 export async function notifyAction(_prev: ActionState, _form: FormData): Promise<ActionState> {
   if (!(await isAdmin())) return { error: "Ruxsat yo'q." };

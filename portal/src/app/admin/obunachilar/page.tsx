@@ -2,7 +2,7 @@ import { getLatestBatch, getSubscriptionStats, listSubscriptions } from '@/lib/q
 import { districtLabel } from '@/lib/districts';
 import { botConfigured, webhookInfo } from '@/lib/telegram';
 import { siteUrl } from '@/lib/env';
-import { NotifyButton } from '../forms';
+import { NotifyButton, WebhookButton } from '../forms';
 import { Card, Empty, Stat, TableWrap, td, th, xato } from '../ui';
 
 export const metadata = { title: 'Telegram' };
@@ -40,7 +40,7 @@ export default async function AdminSubscribersPage() {
           <div className="flex justify-between gap-4 border-b border-chiziq py-2">
             <dt className="text-tosh">Webhook</dt>
             <dd className={`text-right ${hookOk ? 'text-chinni' : 'text-tosh'}`}>
-              {!enabled ? '—' : hook === null ? "Tekshirib bo'lmadi" : hookOk ? 'Ulangan' : hook.url ? `Boshqa manzil: ${hook.url}` : "Ulanmagan — npm run telegram:setup"}
+              {!enabled ? '—' : hook === null ? "Tekshirib bo'lmadi" : hookOk ? 'Ulangan' : hook.url ? `Boshqa manzil: ${hook.url}` : 'Ulanmagan — pastdagi tugmani bosing'}
             </dd>
           </div>
           {hook?.pending_update_count ? (
@@ -56,10 +56,11 @@ export default async function AdminSubscribersPage() {
             </div>
           )}
         </dl>
+        <WebhookButton enabled={enabled} connected={hookOk} />
         <p className="mt-4 text-xs text-tosh">
           Kutilgan webhook manzili: <code className="rounded bg-fon px-1.5 py-0.5">{expected}</code>. Lokalda
-          webhook ishlamaydi (Telegram lokal manzilga yeta olmaydi) — deploydan keyin{' '}
-          <code className="rounded bg-fon px-1.5 py-0.5">npm run telegram:setup</code> ishga tushiring.
+          webhook ishlamaydi (Telegram lokal manzilga yeta olmaydi). Tugma o&apos;rniga kompyuterda{' '}
+          <code className="rounded bg-fon px-1.5 py-0.5">npm run telegram:setup</code> ham bo&apos;ladi.
         </p>
       </Card>
 

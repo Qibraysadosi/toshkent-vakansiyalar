@@ -13,6 +13,7 @@ import {
   notifyAction,
   previewImportAction,
   setHiddenAction,
+  setWebhookAction,
   type ActionState,
   type ImportPreviewState,
 } from './actions';
@@ -351,6 +352,19 @@ export function HideToggle({ id, hidden }: { id: number; hidden: boolean }) {
 // ---------------------------------------------------------------------------
 // Telegram
 // ---------------------------------------------------------------------------
+
+export function WebhookButton({ enabled, connected }: { enabled: boolean; connected: boolean }) {
+  const [state, action, pending] = useActionState(setWebhookAction, EMPTY);
+  return (
+    <form action={action} className="mt-4">
+      <button type="submit" disabled={!enabled || pending} className={connected ? secondary : primary}>
+        {pending ? 'Ulanmoqda…' : connected ? 'Webhookni qayta ulash' : 'Webhookni ulash'}
+      </button>
+      {!enabled && <p className="mt-2 text-xs text-tosh">Avval Vercel&apos;da TG_BOT_TOKEN qo&apos;shib, Redeploy qiling.</p>}
+      <Message state={state} />
+    </form>
+  );
+}
 
 export function NotifyButton({ enabled, active }: { enabled: boolean; active: number }) {
   const [state, action, pending] = useActionState(notifyAction, EMPTY);
