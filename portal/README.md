@@ -136,5 +136,6 @@ Muhit o'zgaruvchilari — `.env.example` bo'yicha; `ADMIN_PASSWORD` va
    vercel.com → Add New → Project → Import Git Repository →
    `Qibraysadosi/toshkent-vakansiyalar` (Root Directory: `portal`, production
    branch: `main`).
-5. Telegram: `TG_BOT_TOKEN` ni qo'shib redeploy qiling, keyin bir marta
-   `npm run telegram:setup`.
+5. Telegram: `TG_BOT_TOKEN` (va saytdagi havola uchun `NEXT_PUBLIC_TG_BOT` — bot
+   username) ni qo'shib redeploy qiling, keyin bir marta `/admin` → **Telegram** →
+   **Webhookni ulash** (telefondan ham bo'ladi; kompyuterda `npm run telegram:setup`).

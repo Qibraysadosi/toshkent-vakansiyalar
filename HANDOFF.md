@@ -1,6 +1,6 @@
 # HANDOFF — sessiyalar orasidagi xotira
 
-> Bu fayl oldingi Claude Code sessiyalaridan (2026-08-24 … 2026-10-07) qolgan to'liq
+> Bu fayl oldingi Claude Code sessiyalaridan (2026-08-24 … 2026-12-10) qolgan to'liq
 > kontekst. Xom transkript (~28 MB, asosan vosita chiqishlari) o'rniga muhim hamma narsa
 > shu yerda jamlangan; foydalanuvchining barcha xabarlari 12-bo'limda so'zma-so'z,
 > Claude javoblari qisqacha.
@@ -66,7 +66,8 @@
 **Toshkent vakansiyalar portali** — rasmiy oylik bo'sh ish o'rinlari Excel bazasidan
 qurilgan qidiruv sayti: lotin/kirill farqisiz qidiruv, tumanlar xaritasi, filtrlar,
 ochiq statistika, korxona va tuman sahifalari, saqlanganlar, admin panel (import,
-yashirish, sinonimlar, loglar, keshni tozalash), Telegram bot kodi (hali ulanmagan).
+yashirish, sinonimlar, loglar, keshni tozalash), Telegram bot kodi (hali ulanmagan —
+token kerak, 10-bo'lim).
 
 | | |
 | --- | --- |
@@ -84,12 +85,12 @@ Foydalanuvchi qo'llanmasi: `portal/README.md`.
 | Qism | Qayerda | Izoh |
 | --- | --- | --- |
 | GitHub | `Qibraysadosi/toshkent-vakansiyalar` — **ochiq (public)**, hamma o'qiy oladi | Claude GitHub App shu hisobda. `main` ga push → avtomatik production deploy (1–2 daqiqa). **Yopiq (private) qilinmasin:** Vercel Hobby yopiq repoda faqat hisob egasining commitlarini joylaydi, Claude commitlari bloklanadi |
-| Hosting | Vercel, hisob **"qibraysadosi's projects"** (Hobby), loyiha `toshkent-vakansiyalar` | Root Directory `portal`, Production Branch `main` |
+| Hosting | Vercel, hisob **"qibraysadosi's projects"** (Hobby), loyiha `toshkent-vakansiyalar` | Root Directory `portal`, Production Branch `main`, funksiyalar `iad1` (baza ham East US). Build tashqi CDN'ga bog'liq emas: shriftlar (`public/fonts`) va xlsx (`vendor/`) repoda — 2026-12-10 da Google Fonts tufayli build yiqilgandan keyin |
 | Vercel env | `ADMIN_PASSWORD`, `TG_WEBHOOK_SECRET`, `DATABASE_URL` (sensitive); `NEXT_PUBLIC_SITE_URL` = `https://kasbegasi.uz` (plain, production, id `JIl4bvfz3lZJN73A`; 07.10 gacha `https://kasbegasi.vercel.app`) | Maxfiy qiymatlar faqat Vercel'da — repoga va bu faylga yozilmaydi. `NEXT_PUBLIC_SITE_URL` — sitemap, robots, canonical, OG, bot havolalari; o'zgartirilsa — production qayta deploy (build vaqtida o'qiladi). Bo'sh qolsa Vercel eng qisqa custom domenni oladi — DNS ishlamayotgan domen bo'lsa havolalar buziladi |
 | Vercel MCP (Claude) | konnektor **qibraysadosi** hisobida: team `team_cd8jkmTJKzsOSHm0p40XX7gA`, loyiha `prj_u7IanQdim1hdif8qSSXtfQTPg3y7` | Claude o'zi: domen qo'shish, env, deploy (`create_deployment` gitSource main), loglar. Mavjud domenni yo'naltirish (PATCH) uchun vosita yo'q — Vercel UI yoki kod. `web_fetch_vercel_url` — saytni Vercel orqali ochish |
 | Claude muhiti | **"Claude"** (`env_018bZDRVWrSDeHQGzQR7GUbM`) — sessiyalar shu muhitda. Network access: **to'liq ochiq** (2026-10-05). Environment variables: `PROD_ADMIN_PASSWORD` — production `/admin` paroli | 2026-10-05 da sozlandi va tekshirildi: sessiyadan sayt ochiladi, `/admin` ga kirish ishlaydi. Tahrirlash (Desktop ilova): chap paneldagi repo yonidagi **+** → xabar maydonidagi muhit tanlagichi → **Cloud** → **Claude** ustida ⚙. Yana ikkita **"Default"** muhit bor — ishlatilmaydi (birida xato bilan xuddi shu sozlamalar saqlangan, zarari yo'q). Tarmoq o'zgarishi ~1 daqiqada amalga oshadi; o'zgaruvchilar — sessiya qayta ishga tushganda yoki yangi sessiyada. Parolni chatga yozdirmang |
 | Baza | Supabase (East US), **Transaction pooler**, port 6543 | `portal/supabase/schema.sql` qo'llangan. Baza paroli foydalanuvchida |
-| Telegram bot | sozlanmagan | `TG_BOT_TOKEN` yo'q |
+| Telegram bot | sozlanmagan | `TG_BOT_TOKEN` yo'q. Token qo'shilgach webhook — `/admin` → Telegram → **Webhookni ulash** (2026-12-10 dan, telefondan ham; `TG_WEBHOOK_SECRET` Vercel'da bor) |
 | Domen | **`kasbegasi.uz`** — ishlaydi, 2026-10-07 dan asosiy manzil. Ro'yxatdan o'tgan 05.10.2026 (OOO Arsenal D), NS `ns1/ns2.vercel-dns.com`, Vercel DNS. `www` → apex 308. Avtomatik yozuvlar (qulflangan): 3 ta CAA, apex va `*` ALIAS. SSL avtomatik (apex sertifikati 05.01.2027 gacha, o'zi yangilanadi). **Tarix:** WHOIS "Актив" bo'lgach ham Vercel'da DNS zonasi yo'q edi (`list_domains` → `zone: false`, Vercel NS REFUSED, Google SERVFAIL). MCP bilan yoqib bo'lmadi: `create_or_transfer_domain` `{method: "add", zone: true}` mavjud domenda no-op, `replace_domain_dns_records` → 401, `PATCH /v3/domains/{domain}` `{op: "update", zone: true}` uchun vosita yo'q. 07.10 da Chrome kengaytmasi dashboard'da domen sahifasini ochganda zona o'zi faollashdi (hech narsa bosilmagan). **Keyingi safar domen ishlamasa — avval dashboard'da domen sahifasini ochib ko'ring** (`uzeida.uz` bilan ham xuddi shunday tasdiqlandi; endi ikkalasida `zone: true`) | Routine `trig_01TgaZwXSHCgn5GxidaEZP8p` o'tkazishdan keyin o'chirildi. Eski manzillar (`kasbegasi.vercel.app`, `toshkent-vakansiyalar-steel.vercel.app`) — loyiha Settings → Domains'da 308 → `kasbegasi.uz` (07.10, kengaytma orqali; MCP'da project domain PATCH vositasi yo'q) |
 
 **Eskirgan, ishlatilmaydigan narsalar:**
@@ -162,16 +163,18 @@ saralashda oxirida. Import buni o'zi aniqlaydi (`findHeaderRow`, `REQUIRED_FIELD
   foydalanuvchi "parol bilan kiraver" degach ishladi. Kirish formasi JavaScript'siz ham
   ishlaydi: `/admin` sahifasidagi yashirin `$ACTION_*` maydonlari + `password` ni multipart
   POST qilish → `admin_sessiya` cookie (8 soat); cookie faylini ishdan keyin o'chiring.
-  Chromium (Playwright) bilan jonli sayt sinab ko'rilmagan (proksi sertifikati uchun
-  `certutil` yo'q) — `curl` ishlaydi.
+  2026-12-10 dan Chromium (Playwright) jonli saytni ham ochadi: skrinshot, shriftlar
+  tekshiruvi va Lighthouse shu yo'l bilan qilingan.
 - **SessionStart hook** (`.claude/hooks/session-start.sh`): Postgres 16, lokal
   `vak`/`vakansiyalar` baza, `schema.sql`, `portal/.env.local` (lokal admin paroli
   `parol123`), `npm install`; lokal baza bo'sh bo'lsa `portal/data/seed/*.xlsx`
   (sun'iy namunalar: 120 shahar + 40 Qibray vakansiya) importi — har doim lokal bazaga.
 - **Lokal sayt:** `cd portal && npm run dev`, yoki `npm run build && npx next start -p 3100`.
-  Vizual tekshiruv: Playwright global o'rnatilgan, Chromium —
-  `/opt/pw-browsers/chromium-1194/chrome-linux/chrome`. Oldingi sessiyada 360/768/1440 px,
-  yorug'/tungi mavzuda sahifalar skrinshot bilan tekshirilgan.
+  Vizual tekshiruv: Playwright global o'rnatilgan (`require('playwright')`), Chromium —
+  `/opt/pw-browsers/chromium` (symlink; versiya konteynerga qarab o'zgaradi). Oldingi
+  sessiyalarda 360/390/768/1440 px, yorug'/tungi mavzuda sahifalar skrinshot bilan
+  tekshirilgan. Admin'ga lokal kirish skriptda: parolni `.env.local` dan o'qing, chiqarmang.
+- **Lighthouse:** `portal/CLAUDE.md` → "Lighthouse" (buyruq va 2026-12-10 natijalari).
 - **Push = production.** Pushdan oldin `portal/` ichida:
   `npm run typecheck && npm run lint && npm test && npm run build`.
 - **Commit muallifi:** `git config user.name Claude` va
@@ -200,6 +203,11 @@ saralashda oxirida. Import buni o'zi aniqlaydi (`findHeaderRow`, `REQUIRED_FIELD
 | 2026-10-05 | Manzil **kasbegasi.vercel.app** (Vercel MCP orqali: domen, `NEXT_PUBLIC_SITE_URL`, production deploy `dpl_D4FEeCZpkEM3uGzyUvwJrtm9rCFp`). `kasbegasi.uz` faollashishini Routine har 3 soatda tekshiradi |
 | 2026-10-07 | Asosiy manzil **kasbegasi.uz**: Vercel DNS zonasi faollashdi (dashboard orqali), `NEXT_PUBLIC_SITE_URL` → `https://kasbegasi.uz`, production deploy `dpl_EXpi5AMAcCmX9D7i3f7xknNErb9x` (`main`); Routine o'chirildi |
 | 2026-10-07 | Eski manzillar 308 → `kasbegasi.uz`; `uzeida.uz` (`uztira-site`) DNS zonasi faollashtirildi — ikkalasi Chrome kengaytmasi orqali, Claude tekshirdi |
+| 2026-12-10 | `claude/awesome-lovelace-cxu7ui` → `main` (fast-forward `2625dbd`): xatoga chidamli qidiruv + hujjatlar. Production build **yiqildi** (`dpl_87VsXwiLgLqfyEqLSsFJ1howMZue`): `next/font/google` — Google Fonts Vercel'ga kengaytmasiz shrift URL qaytardi. Sayt eski deployda qoldi (uzilish yo'q) |
+| 2026-12-10 | Shriftlar repoga (`8eb4258`): 14 woff2 + 35 `@font-face` aynan o'sha holida, ko'rinish o'zgarmadi (skrinshot bir xil). Qidiruv jonli: farosh 1 → 434, buxgaltr 0 → 159 |
+| 2026-12-10 | Admin → Telegram: **Webhookni ulash** tugmasi (`4a3621f`). Import hisobotida **yangi korxonalar soni** (preview, tarix ustuni, CLI) va admin telefonda sig'adi (`536ea93`) |
+| 2026-12-10 | Xavfsizlik (`3a75385`): Next 15.5.23 → 15.5.29 (critical advisory'lar), sharp 0.35.6, xlsx 0.18.5 → 0.20.3 (`portal/vendor/`). Import natijasi bayt-baybayt bir xil |
+| 2026-12-10 | Lighthouse o'lchandi va tuzatildi (`0b47aae`): metadata har doim `<head>`da (`htmlLimitedBots`), karta sarlavhalari tartibi. Natija: 95–96 / 100 / 100 / 100 |
 
 ## 8. Chrome kengaytmasi uchun topshiriq namunasi (import)
 
@@ -243,7 +251,9 @@ tugmasi). Yetishmayotgani asosan **manzil**.
 - **"iHamkor for Startups":** 6 oy bepul API (IT Park rezidenti, ≤10 xodim, yillik
   tushum ≤500 mln so'm).
 - **Hisob-kitob:** ~1 160 korxona bir marta + har oy yangilari → 1-yil ≈ 33,5 mln so'm
-  (XL 1 oy + S yillik). Har oy nechta yangi korxona chiqishi hali o'lchanmagan.
+  (XL 1 oy + S yillik). Har oy nechta yangi korxona chiqishi 2026-12-10 dan import
+  hisobotida ("shundan bazada yo'q (yangi)") va Import tarixida ("Yangi korxona"
+  ustuni) ko'rinadi — birinchi haqiqiy son keyingi oylik importda chiqadi.
 - **Berilgan tavsiya:** iHamkor'dan individual taklif so'rash (API kiradimi? 1 160 ta
   bir martalik narxi? ochiq saytda ko'rsatish huquqi?) yoki rasmiy yo'l (Statistika
   agentligi — manzil; Soliq — bepul integratsiya). Ma'lumot saytda chiqsa — manba va
@@ -265,17 +275,28 @@ joylaydigan kabinet (PLAN → Keyinga).
 
 ## 10. Keyingi mumkin bo'lgan ishlar
 
-- Korxona boyitish — 9-bo'limdagi qarorga bog'liq.
-- **Telegram bot:** @BotFather'dan token → Vercel'da `TG_BOT_TOKEN` → Redeploy → kompyuterda
-  `portal/.env.local` ga `TG_BOT_TOKEN`, `TG_WEBHOOK_SECRET` (Vercel'dagi bilan bir xil) va
-  `NEXT_PUBLIC_SITE_URL` (Vercel'dagi bilan bir xil — hozir `https://kasbegasi.uz`)
-  yozib `npm run telegram:setup`. Saytdagi bot havolasi uchun `NEXT_PUBLIC_TG_BOT` (bot username).
-- `ADMIN_PASSWORD` ni almashtirish (yangi qiymat ikki joyga: Vercel `ADMIN_PASSWORD` +
-  Redeploy, Claude muhitidagi `PROD_ADMIN_PASSWORD`); "jhon's projects" dagi bo'sh Vercel
-  loyihasini o'chirish.
+**Faqat foydalanuvchi qila oladi** (2026-12-10 holati):
+
+- **Oylik fayllar:** bazada hali `2026-10` (shahar) va `2026-10-qibray` (sentabr holati).
+  Yangi oy fayllari bo'lsa — `/admin` → Import (5-bo'lim). Hisobotdagi "shundan bazada
+  yo'q (yangi)" soni — boyitish narxini hisoblash uchun (9-bo'lim).
+- **Telegram bot:** @BotFather → `/newbot` → token. Vercel → Settings → Environment
+  Variables: `TG_BOT_TOKEN` = token, `NEXT_PUBLIC_TG_BOT` = bot username → Redeploy →
+  `/admin` → Telegram → **Webhookni ulash** (kompyuter shart emas). `TG_WEBHOOK_SECRET`
+  Vercel'da bor, lekin chatda ko'rsatilgan — ulashdan oldin yangisi tavsiya qilingan.
+- **`ADMIN_PASSWORD` ni almashtirish** (chatda ko'rsatilgan): yangi qiymat ikki joyga —
+  Vercel `ADMIN_PASSWORD` + Redeploy, Claude muhitidagi `PROD_ADMIN_PASSWORD`.
+- Korxona boyitish — 9-bo'limdagi qaror.
+- hh.uz / OLX / vazirlikka xat — kim nomidan, aloqa ma'lumoti, sayt tijoratmi (50-band).
+- "jhon's projects" dagi bo'sh Vercel loyihasi — foydalanuvchi xohlasa o'chiradi.
 - Supabase bepul loyiha 7 kun ishlatilmasa pauza bo'ladi — Dashboard → Restore.
-- Lighthouse o'lchovi (sandbox'da o'lchanmagan); `xlsx@0.18.5` (CVE-2023-30533) → `exceljs`.
-- Keyingi importda yangi korxonalar sonini o'lchash (iHamkor tarifini tanlash uchun).
+
+**Kod (ixtiyoriy, shoshilinch emas):**
+
+- Lighthouse qoldiqlari: `/vakansiyalar` LCP 2,5 s (sekin 4G simulyatsiyasida h1 shrifti;
+  preloadni yozuvga qarab kamaytirish mumkin), bosh sahifa TBT ~270 ms.
+- `npm audit`: `next` ichidagi postcss — faqat Next 16 (major) yopadi; dev asboblari
+  (vitest 4.1.12 va boshq.) — npm xatosi bilan o'rnatilmadi (`portal/CLAUDE.md`).
 
 ## 11. Foydali buyruqlar (`portal/` ichida)
 
@@ -470,3 +491,15 @@ qiymatlar yozilmagan. Eski repo/shox nomlari o'sha paytdagi holat (hozirgisi —
 59. [Kengaytma hisoboti: `uzeida.uz` zonasi sahifa ochilganda faollashdi; ikkala eski manzil 308 → kasbegasi.uz;
     uzeida.uz ochildi, SSL chiqdi] → Claude tekshirdi: `zone: true` ikkalasida, uzeida.uz 200, www → apex,
     eski manzillar yo'l va so'rov bilan `kasbegasi.uz` ga o'tadi.
+
+**2026-12-10 — yangi konteyner: chala ishlarni yakunlash**
+
+60. "Bu qanday sayt? Push qilinganmi?" → bu Toshkent vakansiyalar portali (kasbegasi.uz).
+    `claude/awesome-lovelace-cxu7ui` shoxi (8 commit: xatoga chidamli qidiruv, hh/OLX
+    tahlili, domen hujjatlari) push qilingan, lekin `main` ga qo'shilmagan — qidiruv
+    production'da yo'q edi ("qo'sh" kutilgan, 48-band).
+61. "Hamma chala qolgan ishni davom ettirib yakunlab qo'y" → `main` ga qo'shildi;
+    production build `next/font/google` tufayli yiqildi → shriftlar repoga, qidiruv jonli.
+    Yana: admin'dan Telegram webhook tugmasi, import hisobotida yangi korxonalar soni,
+    admin telefonda sig'adi, Next 15.5.29 + xlsx 0.20.3, Lighthouse (95–96/100/100/100),
+    shu HANDOFF. Foydalanuvchi qiladigan ishlar — 10-bo'lim.

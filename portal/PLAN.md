@@ -343,10 +343,12 @@ xamshira 133 → 858, buxgaltr 0 → 220; javob 20–60 ms.
 ### Qolgan ish (kalit kerak)
 
 - **Boyitish manbasi**: `npm run enrich:probe` ni O'zbekistondan ishga tushiring.
-- **Telegram**: @BotFather'dan token → `TG_BOT_TOKEN`, `TG_WEBHOOK_SECRET` →
-  deploydan keyin `npm run telegram:setup`.
+- **Telegram**: @BotFather'dan token → Vercel'da `TG_BOT_TOKEN` (+ `NEXT_PUBLIC_TG_BOT`),
+  `TG_WEBHOOK_SECRET` bor → Redeploy → Admin → Telegram → **Webhookni ulash**
+  (2026-12-10 dan; kompyuterda `npm run telegram:setup` ham bo'ladi).
 - Deploy bajarilgan (2026-10-02): Vercel + Supabase, `main` ga push → production.
-- Domen, Lighthouse o'lchovi (sandbox'da o'lchanmadi).
+- Domen — `kasbegasi.uz` (2026-10-07). Lighthouse — 2026-12-10 o'lchandi: mobil
+  95–96 / 100 / 100 / 100 (bosh sahifa, `/vakansiyalar`); tafsilot `CLAUDE.md`.
 
 ### PLAN'dan chetlanishlar
 

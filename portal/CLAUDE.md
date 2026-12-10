@@ -24,7 +24,7 @@ Hammasi `portal/` ichidan ishga tushiriladi.
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run enrich:probe` | 6-bosqich: boyitish manbalari javob beradimi |
 | `npm run enrich -- --limit 50` | Korxonalarni boyitish (1 req/sek) |
-| `npm run telegram:setup` | Bot webhook'ini saytga bog'laydi (deploydan keyin, bir marta) |
+| `npm run telegram:setup` | Bot webhook'ini saytga bog'laydi (deploydan keyin, bir marta; telefondan — Admin → Telegram → "Webhookni ulash") |
 | `npm run notify` | Obunachilarga oxirgi batchdagi mos vakansiyalarni yuboradi |
 
 ## Muhit o'zgaruvchilari
@@ -230,7 +230,9 @@ bildirishnoma yuborish).
 normalize/sinonim). `/stop` → `is_active=false`. Botni bloklagan (403) obunadan
 chiqariladi. Bildirishnoma: `src/lib/notify.ts` — admin tugmasi va
 `npm run notify` bir xil funksiya. Lokalda webhook ishlamaydi (Telegram lokal
-manzilga yeta olmaydi) — deploydan keyin `npm run telegram:setup`.
+manzilga yeta olmaydi) — deploydan keyin Admin → Telegram → **Webhookni ulash**
+(`setWebhookAction`, telefondan ham) yoki kompyuterda `npm run telegram:setup`.
+Ikkalasi bir xil: `TG_BOT_TOKEN`, `TG_WEBHOOK_SECRET`, `siteUrl()` + `/api/telegram`.
 
 ## Ma'lumot haqida bilib qo'yish kerak
 
@@ -245,11 +247,32 @@ manzilga yeta olmaydi) — deploydan keyin `npm run telegram:setup`.
   <10 ming rad etilgan (`Aniqlashtirilmoqda`).
 - Telefon ustunida bir nechta raqam vergul bilan kelishi mumkin.
 
-## Ma'lum muammo
+## Bog'liqliklar va build — buzilmasin
 
-`xlsx@0.18.5` (CVE-2023-30533). Yumshatish: fayl `{ header: 1 }` massiv
-rejimida o'qiladi (`parseWorkbook`), admin yuklash parol bilan himoyalangan.
-`exceljs` ga o'tish rejada.
+- **Shriftlar repoda:** `public/fonts/*.woff2` + `src/app/fonts.css` (Unbounded,
+  Golos Text, IBM Plex Mono; OFL — litsenziyalar fayllar yonida). `next/font/google`
+  ishlatilmaydi: 2026-12-10 da Vercel build'i Google Fonts javobi (kengaytmasiz
+  shrift URL) tufayli yiqilgan. Preload — `layout.tsx` dagi `PRELOAD_FONTS`
+  (latin + cyrillic). Yangi og'irlik kerak bo'lsa — woff2'ni shu yerga qo'shib,
+  `fonts.css` ga `@font-face` yozing; fayl nomi o'zgarmasa kesh yangilanmaydi
+  (`/fonts/*.woff2` — bir yillik `immutable`, `next.config.ts`).
+- **xlsx 0.20.3** — `vendor/xlsx-0.20.3.tgz` (SheetJS CDN; npm'dagi oxirgi 0.18.5 da
+  CVE-2023-30533 va CVE-2024-22363). Build tashqi CDN'ga bog'liq emas. Yangilash
+  tartibi — `vendor/README.md` (import natijasini eski versiya bilan solishtiring).
+- **Metadata har doim `<head>`da:** `next.config.ts` → `htmlLimitedBots: /.*/`
+  (Next 15 "streaming metadata" o'chiq; faqat metadata'ga ta'sir qiladi).
+  `generateMetadata` sekin so'rov qilmasin — u HTML boshini kutdiradi.
+- **`npm audit`** (2026-12-10): production'da faqat `next` ichidagi postcss 8.4.31
+  (faqat Next 16 yopadi; begona CSS build qilinmaydi). Dev asboblaridagi
+  advisory'lar (vitest, typescript-eslint, cross-spawn, vite — asosan Windows):
+  `npm install vitest@4.1.12` va `npm audit fix` npm xatosi bilan to'xtadi
+  ("Cannot read properties of null (reading 'edgesOut')").
 
-Lighthouse bu muhitda o'lchanmadi (sandbox proksi Chrome'ni to'sadi) —
-lokalda `npx lighthouse http://localhost:3000` bilan tekshiring.
+## Lighthouse
+
+2026-12-10, mobil, bulut sessiyasidan: `lighthouse@13.6.0` (scratchpad'ga
+o'rnatilgan), `CHROME_PATH=/opt/pw-browsers/chromium`,
+`--chrome-flags="--headless=new --no-sandbox"`. Natija (perf/a11y/bp/seo): bosh
+sahifa 95/100/100/100, `/vakansiyalar` 96/100/100/100. Qolgani: bosh sahifa TBT
+~270 ms (React hydration), `/vakansiyalar` LCP 2,5 s (sekin 4G simulyatsiyasida
+h1 shrifti). `?q=...` va `/saqlangan` da SEO "is-crawlable" — ataylab `noindex`.
