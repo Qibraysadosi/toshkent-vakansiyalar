@@ -14,7 +14,7 @@ export default async function AdminSynonymsPage() {
   for (const s of synonyms) groups.set(s.canonical, [...(groups.get(s.canonical) ?? []), s.term]);
 
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-1 gap-5">
       <Card title="Sinonim qo'shish" lead="Ikkala so'z ham saqlashda normalize() dan o'tkaziladi: «Сторож» → «storoj».">
         <Suspense fallback={null}>
           <SynonymForm />

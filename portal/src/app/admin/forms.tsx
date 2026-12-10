@@ -79,6 +79,7 @@ function ReportTable({ r }: { r: NonNullable<ImportPreviewState['report']> }) {
     ['Birlashtirilgan takrorlar', fmt(r.duplicatesMerged)],
     ['Bazaga yoziladigan vakansiya', fmt(r.rowsMerged), 'kuchli'],
     ['Korxonalar', fmt(r.companies)],
+    ["shundan bazada yo'q (yangi)", r.newCompanies === undefined ? '—' : fmt(r.newCompanies)],
     [
       'Tumanlar',
       r.districtNames?.length ? r.districtNames.map((d) => districtLabel(d)).join(', ') : fmt(r.districts),
@@ -100,7 +101,13 @@ function ReportTable({ r }: { r: NonNullable<ImportPreviewState['report']> }) {
             <th scope="row" className="py-1.5 pr-4 text-left font-normal text-tosh">
               {k}
             </th>
-            <td className={`raqam py-1.5 text-right ${tone === 'xato' ? xato : tone === 'kuchli' ? 'text-chinni' : ''}`}>{v}</td>
+            {/* `raqam` (mono, nowrap) faqat sonlarga: shahar faylidagi 12 ta tuman nomi
+                bir qatorga sig'may sahifani gorizontal kengaytirib yuborardi. */}
+            <td
+              className={`py-1.5 text-right ${/\p{L}/u.test(v) ? 'text-pretty' : 'raqam'} ${tone === 'xato' ? xato : tone === 'kuchli' ? 'text-chinni' : ''}`}
+            >
+              {v}
+            </td>
           </tr>
         ))}
       </tbody>

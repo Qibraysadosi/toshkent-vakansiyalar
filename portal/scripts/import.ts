@@ -115,10 +115,11 @@ async function main() {
   }
   if (vacancies.length === 0) throw new Error('Bironta ham yaroqli qator yo‘q — import bekor qilindi.');
 
-  const { deleted, scope } = await transaction((client) =>
+  const { deleted, scope, newCompanies } = await transaction((client) =>
     writeImport(client, companies, vacancies, batch, report, (msg) => process.stdout.write(`  ${msg}\r`)),
   );
-  console.log(`\nEski vakansiyalar o'chirildi: ${deleted} ta (faqat ${scope.length} ta tuman ichida)`);
+  console.log(`\nYangi korxonalar (bazada yo'q edi): ${newCompanies} ta / ${companies.length} ta`);
+  console.log(`Eski vakansiyalar o'chirildi: ${deleted} ta (faqat ${scope.length} ta tuman ichida)`);
   console.log(`Import tugadi. Batch: ${batch}`);
 }
 

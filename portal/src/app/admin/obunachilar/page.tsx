@@ -24,7 +24,7 @@ export default async function AdminSubscribersPage() {
   const hookOk = hook?.url === expected;
 
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-1 gap-5">
       <dl className="grid grid-cols-3 gap-3">
         <Stat label="Jami obuna" value={String(stats.total)} />
         <Stat label="Faol" value={String(stats.active)} />

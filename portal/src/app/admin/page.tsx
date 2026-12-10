@@ -30,7 +30,7 @@ export default async function AdminHome() {
   const zeroResult = logs.filter((l) => l.results_count === 0);
 
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-1 gap-5">
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label="Ish o'rni" value={formatNumber(totals.positions)} />
         <Stat label="Vakansiya yozuvi" value={formatNumber(totals.vacancies)} href="/admin/vakansiyalar" />
@@ -38,7 +38,7 @@ export default async function AdminHome() {
         <Stat label="Telegram obunachi" value={formatNumber(subs.active)} href="/admin/obunachilar" />
       </dl>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* queries.ts dagi 10 daqiqalik so'rov keshi — skript orqali importdan keyin qo'lda yangilash */}
         <form action={clearCacheAction} className="flex flex-wrap items-center gap-3 text-xs text-tosh">
           <span>Sayt sahifalari so&apos;rovlarni 10 daqiqa keshlaydi. Skript orqali importdan keyin darhol yangilash:</span>

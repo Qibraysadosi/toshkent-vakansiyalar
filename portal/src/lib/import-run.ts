@@ -70,9 +70,15 @@ export function prepareImport(buffer: Buffer, batch: string) {
   return { ...result, batch: finalBatch, header: wb.header };
 }
 
+/** Bazada hali yo'q STIR'lar soni (fayldagi korxonalar ro'yxati STIR bo'yicha unikal). */
+const NEW_COMPANIES_SQL = `select count(*)::int as n from unnest($1::text[]) as s(stir)
+  where not exists (select 1 from companies c where c.stir = s.stir)`;
+
 export async function stageImport(buffer: Buffer, requestedBatch: string): Promise<StagedImport> {
   const { companies, vacancies, report, batch } = prepareImport(buffer, requestedBatch);
   if (vacancies.length === 0) throw new Error("Bironta ham yaroqli qator topilmadi — import bekor qilindi.");
+  const fresh = await queryOne<{ n: number }>(NEW_COMPANIES_SQL, [companies.map((c) => c.stir)]);
+  report.newCompanies = fresh?.n ?? 0;
 
   const token = randomBytes(16).toString('hex');
   // Eski, tasdiqlanmagan yuklamalarni tozalab turamiz
@@ -124,7 +130,14 @@ export async function writeImport(
   batch: string,
   report: ImportReport,
   onProgress?: (msg: string) => void,
-): Promise<{ deleted: number; scope: string[] }> {
+): Promise<{ deleted: number; scope: string[]; newCompanies: number }> {
+  // 0) Yangi korxonalar — upsert'dan OLDIN sanaladi (keyin hammasi bazada bo'ladi).
+  //    `report.newCompanies` shu bilan yangilanadi: tarixga va natija jadvaliga
+  //    tasdiqlash paytidagi aniq son tushadi.
+  const fresh = await client.query<{ n: number }>(NEW_COMPANIES_SQL, [companies.map((c) => c.stir)]);
+  const newCompanies = fresh.rows[0]?.n ?? 0;
+  report.newCompanies = newCompanies;
+
   // 1) companies — upsert. Boyitilgan ustunlar INSERT ro'yxatida yo'q, saqlanadi.
   for (let i = 0; i < companies.length; i += CHUNK) {
     const slice = companies.slice(i, i + CHUNK);
@@ -206,6 +219,7 @@ export async function writeImport(
         skipped: report.skipped,
         duplicatesMerged: report.duplicatesMerged,
         companies: report.companies,
+        newCompanies,
         salaryNumeric: report.salaryNumeric,
         salaryScheduleNote: report.salaryScheduleNote,
         salaryTooHigh: report.salaryTooHigh,
@@ -215,7 +229,7 @@ export async function writeImport(
     ],
   );
 
-  return { deleted: del.rowCount ?? 0, scope };
+  return { deleted: del.rowCount ?? 0, scope, newCompanies };
 }
 
 export async function commitStaged(

@@ -68,7 +68,7 @@ export default async function AdminVacanciesPage({ searchParams }: { searchParam
   );
 
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-1 gap-5">
       <Card title="Vakansiyani topish" lead="ID raqami yoki lavozim/korxona nomi bo'yicha. Noto'g'ri yozuvni saytdan yashirish mumkin — bazadan o'chmaydi.">
         <form className="flex gap-2">
           <input

@@ -78,6 +78,13 @@ export interface ImportReport {
   rowsMerged: number;
   duplicatesMerged: number;
   companies: number;
+  /**
+   * Shundan bazada hali yo'q korxonalar (STIR bo'yicha) — boyitish (iHamkor va
+   * h.k.) har oy nechta yangi korxonaga kerakligini ko'rsatadi. Bazaga qaraydi,
+   * shuning uchun bu yerda emas, `import-run` to'ldiradi: preview'da va
+   * tasdiqlashda qayta (orada boshqa fayl yuklangan bo'lishi mumkin).
+   */
+  newCompanies?: number;
   districts: number;
   salaryNumeric: number;
   salaryScheduleNote: number;
