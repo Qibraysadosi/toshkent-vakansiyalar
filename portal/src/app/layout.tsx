@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
-import { Unbounded, Golos_Text, IBM_Plex_Mono } from 'next/font/google';
 import Link from 'next/link';
+import { preload } from 'react-dom';
 import { getScript } from '@/lib/script';
 import { getTheme } from '@/lib/theme';
 import { dbConfigured, siteUrl } from '@/lib/env';
@@ -9,35 +9,26 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 import { MobileNav } from '@/components/MobileNav';
 import { Shortcuts } from '@/components/Shortcuts';
 import { SetupNotice } from '@/components/SetupNotice';
+import './fonts.css';
 import './globals.css';
 
 /*
  * PLAN §5.2 — uchala shrift ham to'liq kirill + lotin qo'llab-quvvatlaydi.
- * `subsets` faqat qaysi fayllar oldindan yuklanishini (preload) belgilaydi —
- * qolgan @font-face'lar (cyrillic-ext: Қ Ғ Ҳ) unicode-range bo'yicha kerak
- * bo'lganda yuklanadi. `latin-ext` o'zbek matnida ishlatilmaydi (ʻ U+02BB
- * `latin` ichida) — uni preload qilish ~146 KB behuda edi, LCP'ga zarar.
+ * Shriftlar repoda turadi (public/fonts + fonts.css), next/font/google emas:
+ * 2026-12-10 da Vercel build'i Google Fonts javobi tufayli yiqildi (izoh —
+ * fonts.css boshida). Oldindan faqat latin + cyrillic yuklanadi (avval
+ * next/font `subsets` shuni qilardi); cyrillic-ext (Қ Ғ Ҳ) va boshqalar
+ * unicode-range bo'yicha kerak bo'lganda keladi. `latin-ext` o'zbek matnida
+ * ishlatilmaydi (ʻ U+02BB `latin` ichida) — preload qilish ~146 KB behuda.
  */
-const unbounded = Unbounded({
-  subsets: ['latin', 'cyrillic'],
-  weight: ['500', '600', '700'],
-  variable: '--font-unbounded',
-  display: 'swap',
-});
-
-const golos = Golos_Text({
-  subsets: ['latin', 'cyrillic'],
-  weight: ['400', '500', '600'],
-  variable: '--font-golos',
-  display: 'swap',
-});
-
-const plexMono = IBM_Plex_Mono({
-  subsets: ['latin', 'cyrillic'],
-  weight: ['500'],
-  variable: '--font-plex-mono',
-  display: 'swap',
-});
+const PRELOAD_FONTS = [
+  '29b98dbfba401fa9-s.p', // Unbounded — latin
+  'd76fe899475ae4d7-s.p', // Unbounded — cyrillic
+  '401f9db361b6e189-s.p', // Golos Text — latin
+  'ffe0837c71e69159-s.p', // Golos Text — cyrillic
+  '98e207f02528a563-s.p', // IBM Plex Mono — latin
+  'd29838c109ef09b4-s.p', // IBM Plex Mono — cyrillic
+] as const;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -81,12 +72,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const [script, theme] = await Promise.all([getScript(), getTheme()]);
   const cyr = script === 'cyr';
   const botUrl = tgBotUrl();
+  for (const file of PRELOAD_FONTS) {
+    preload(`/fonts/${file}.woff2`, { as: 'font', type: 'font/woff2', crossOrigin: '' });
+  }
 
   return (
     <html
       lang={cyr ? 'uz-Cyrl' : 'uz'}
       data-theme={theme === 'system' ? undefined : theme}
-      className={`${unbounded.variable} ${golos.variable} ${plexMono.variable}`}
       suppressHydrationWarning
     >
       <body className="mobil-nav-joy flex min-h-screen flex-col">

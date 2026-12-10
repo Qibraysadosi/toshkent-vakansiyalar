@@ -16,6 +16,17 @@ const nextConfig: NextConfig = {
   // typedRoutes o'chirilgan: filtrlar URL query'da yuriladi
   // (`/vakansiyalar?tuman=...`), typedRoutes esa dinamik query bilan
   // har bir href'da qo'lda tur berishni talab qiladi — foydasi xarajatidan kam.
+  async headers() {
+    return [
+      {
+        // public/fonts — fayl nomida mazmun xeshi bor (next/font chiqargan
+        // nomlar): mazmun o'zgarsa nom ham o'zgaradi, bir yillik kesh xavfsiz.
+        // Vercel public/ fayllarini standart holda har safar qayta tekshiradi.
+        source: '/fonts/:file(.+\\.woff2)',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+    ];
+  },
 };
 
 export default nextConfig;
